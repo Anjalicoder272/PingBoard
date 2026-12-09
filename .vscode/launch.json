@@ -1,0 +1,7 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    { "name": "Debug server", "type": "node", "request": "launch", "cwd": "${workspaceFolder}/server", "program": "${workspaceFolder}/server/src/index.js", "envFile": "${workspaceFolder}/server/.env", "skipFiles": ["<node_internals>/**"], "console": "integratedTerminal" },
+    { "name": "Open app in Chrome", "type": "chrome", "request": "launch", "url": "http://localhost:5173", "webRoot": "${workspaceFolder}/client/src" }
+  ]
+}

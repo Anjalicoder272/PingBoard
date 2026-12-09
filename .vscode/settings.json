@@ -1,0 +1,8 @@
+{
+  "editor.tabSize": 2,
+  "files.eol": "\n",
+  "files.exclude": { "**/node_modules": true, "client/dist": true },
+  "search.exclude": { "**/node_modules": true, "client/dist": true, "**/package-lock.json": true },
+  "emmet.includeLanguages": { "javascript": "javascriptreact" },
+  "eslint.enable": false
+}

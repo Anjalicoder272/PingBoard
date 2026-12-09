@@ -1,0 +1,9 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    { "label": "Server (API :4000)", "type": "npm", "script": "dev", "path": "server", "isBackground": true, "problemMatcher": [] },
+    { "label": "Client (Vite :5173)", "type": "npm", "script": "dev", "path": "client", "isBackground": true, "problemMatcher": [] },
+    { "label": "Start Pingboard", "dependsOn": ["Server (API :4000)", "Client (Vite :5173)"], "problemMatcher": [] },
+    { "label": "Server tests", "type": "npm", "script": "test", "path": "server", "group": "test", "problemMatcher": [] }
+  ]
+}
