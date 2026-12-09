@@ -17,9 +17,9 @@ export default function AppLayout() {
             <NavLink to="/app/settings">Settings</NavLink>
           </nav>
           <div className="topbar-right">
-            <a className="btn btn-ghost btn-sm" href={`/status/${user.statusSlug}`} target="_blank" rel="noreferrer">
+            <Link className="btn btn-ghost btn-sm" to={`/status/${user.statusSlug}`}>
               <GlobeIcon /> Status page
-            </a>
+            </Link>
             <ThemeToggle />
             <Menu label="Account">
               <div style={{ padding: "8px 10px 6px" }}>

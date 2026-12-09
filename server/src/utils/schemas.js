@@ -17,7 +17,6 @@ export const loginSchema = z.object({
 export const profileSchema = z.object({
   name: z.string().trim().min(1, "Enter your name.").max(80).optional(),
   statusPageTitle: z.string().trim().max(80).optional(),
-  alertEmails: z.boolean().optional(),
 });
 
 const monitorFields = {

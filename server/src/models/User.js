@@ -13,7 +13,6 @@ const userSchema = new mongoose.Schema(
     // Public status page lives at /status/<statusSlug>; random so it can't be guessed from the email.
     statusSlug: { type: String, unique: true, default: () => crypto.randomBytes(5).toString("hex") },
     statusPageTitle: { type: String, trim: true, maxlength: 80, default: "" },
-    alertEmails: { type: Boolean, default: true },
   },
   { timestamps: true },
 );
@@ -28,7 +27,6 @@ userSchema.methods.toJSON = function toJSON() {
     email: this.email,
     statusSlug: this.statusSlug,
     statusPageTitle: this.statusPageTitle,
-    alertEmails: this.alertEmails,
     avatarUrl: this.avatarUrl,
     hasPassword: Boolean(this.passwordHash),
     connected: { google: Boolean(this.googleId), github: Boolean(this.githubId) },

@@ -14,7 +14,7 @@ Uptime monitoring for websites and APIs, built on the MERN stack. Pingboard chec
 - **Confirmed downtime:** a monitor is marked down only after two failed checks in a row, with a quick re-check after the first failure. One slow response doesn't trigger an alert.
 - **Live dashboard:** results reach the browser over Socket.io the moment a check finishes.
 - **Monitor detail:** uptime for 24 hours, 7 days and 30 days. Also shows a response-time chart (24h/7d/30d), 30-day uptime bars, recent checks and an incident history.
-- **Incidents and email alerts:** sent through any SMTP provider. Without SMTP, alerts are printed to the console.
+- **Email alerts (always on):** an email to the registered address when a monitor goes down (after the second failed check) and when it recovers, with the downtime. Delivered through any SMTP provider. Settings has a **Send test email** button. In development without SMTP, emails go to an Ethereal test inbox, which gives a link to preview each one.
 - **Public status page:** at `/status/<slug>`. It shows only the monitors you mark public and never shows their URLs.
 - **Light and dark mode:** follows the system setting, or pick one. The page loads in the right theme, with no flash of the wrong one.
 - **Security:**
@@ -55,6 +55,19 @@ Run the tests with `npm test`.
    - Set `MONGODB_URI` and, optionally, `REDIS_URL`.
    - Set `KEEPALIVE_URL` to `https://<your-service>.onrender.com/api/health`, so the free instance stays awake and keeps checking.
    - Optionally set the SMTP variables for email alerts.
+
+## Email alerts with Gmail
+
+1. Turn on 2-Step Verification for your Google account.
+2. Create an **App Password** at https://myaccount.google.com/apppasswords.
+3. Add these to `server/.env`, or to Render:
+   ```
+   SMTP_HOST=smtp.gmail.com
+   SMTP_PORT=465
+   SMTP_USER=you@gmail.com
+   SMTP_PASS=<the 16-character app password>
+   ```
+4. Restart the server, then click **Send test email** in Settings.
 
 ## Google and GitHub sign-in (optional)
 

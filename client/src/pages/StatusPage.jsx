@@ -1,23 +1,25 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { api } from "../lib/api.js";
+import { useAuth } from "../lib/auth.jsx";
 import { dateTime, duration, pct, timeAgo, tz } from "../lib/format.js";
 import { StatusDot, StatusPill } from "../components/Status.jsx";
 import UptimeBars from "../components/UptimeBars.jsx";
 import ThemeToggle from "../components/ThemeToggle.jsx";
-import { Logo } from "../components/Icons.jsx";
+import { ArrowLeftIcon, Logo } from "../components/Icons.jsx";
 
 export default function StatusPage() {
   const { slug } = useParams();
   const [data, setData] = useState(null);
-  const [error, setError] = useState("");
+  const [error, setError] = useState(null);
+  const { user } = useAuth();
 
   useEffect(() => {
     let alive = true;
     const load = () =>
       api(`/api/status/${encodeURIComponent(slug)}?tz=${encodeURIComponent(tz)}`)
-        .then((d) => { if (alive) { setData(d); setError(""); } })
-        .catch((err) => { if (alive) setError(err.message); });
+        .then((d) => { if (alive) { setData(d); setError(null); } })
+        .catch((err) => { if (alive) setError(err); });
     load();
     const t = setInterval(load, 60_000);
     return () => { alive = false; clearInterval(t); };
@@ -40,22 +42,47 @@ export default function StatusPage() {
       <header className="topbar">
         <div className="container container-narrow topbar-inner">
           <span className="brand" style={{ fontSize: 17 }}>{data?.title || "Status"}</span>
-          <div className="topbar-right"><ThemeToggle /></div>
+          <div className="topbar-right">
+            {user && <Link to="/app" className="btn btn-ghost btn-sm"><ArrowLeftIcon /> Dashboard</Link>}
+            <ThemeToggle />
+          </div>
         </div>
       </header>
       <main className="page" style={{ paddingTop: 8 }}>
         <div className="container container-narrow">
-          {error && <div className="empty"><h3>{error}</h3></div>}
+          {error && !data && (
+            <div className="empty" style={{ marginTop: 28 }}>
+              <div className="mono faint" style={{ fontSize: 13 }}>{error.status === 404 ? "404" : "Error"}</div>
+              <h3>{error.status === 404 ? "This status page doesn't exist" : "Couldn't load this status page"}</h3>
+              <p>{error.status === 404 ? "The link may be old or mistyped." : error.message}</p>
+              <div style={{ display: "flex", gap: 10, justifyContent: "center", flexWrap: "wrap" }}>
+                {user && user.statusSlug !== slug && <Link className="btn btn-primary" to={`/status/${user.statusSlug}`}>Open your status page</Link>}
+                <Link className="btn" to={user ? "/app" : "/"}>{user ? "Back to dashboard" : "Go home"}</Link>
+              </div>
+            </div>
+          )}
           {!data && !error && <div className="skeleton" style={{ height: 70, marginTop: 28 }} />}
           {data && (
             <>
-              <div className="status-hero" data-status={overall}>
-                <span className="dot" data-status={overall} />
-                {headline}
-              </div>
+              {data.monitors.length > 0 && (
+                <div className="status-hero" data-status={overall}>
+                  <span className="dot" data-status={overall} />
+                  {headline}
+                </div>
+              )}
 
               <section className="card">
-                {data.monitors.length === 0 && <p className="muted card-pad">No public services yet.</p>}
+                {data.monitors.length === 0 && (
+                  <div className="empty" style={{ padding: "36px 20px" }}>
+                    <h3>No public services yet</h3>
+                    <p>
+                      {user?.statusSlug === slug
+                        ? "Monitors you add show up here. To hide one, turn off \"Show on my public status page\" when editing it."
+                        : "Nothing is being shared on this page yet."}
+                    </p>
+                    {user?.statusSlug === slug && <Link className="btn btn-primary" to="/app">Add a monitor</Link>}
+                  </div>
+                )}
                 {data.monitors.map((m) => (
                   <div className="status-item" key={m.id}>
                     <div className="status-item-head">

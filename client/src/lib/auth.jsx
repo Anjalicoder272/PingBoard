@@ -14,6 +14,12 @@ export function AuthProvider({ children }) {
       .finally(() => setLoading(false));
   }, []);
 
+  useEffect(() => {
+    const onUnauthorized = () => setUser(null);
+    window.addEventListener("pb:unauthorized", onUnauthorized);
+    return () => window.removeEventListener("pb:unauthorized", onUnauthorized);
+  }, []);
+
   const login = useCallback(async (email, password) => {
     const d = await api("/api/auth/login", { method: "POST", body: { email, password } });
     setUser(d.user);

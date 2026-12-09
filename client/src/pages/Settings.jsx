@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { api } from "../lib/api.js";
 import { useAuth } from "../lib/auth.jsx";
 import { useTheme } from "../lib/theme.jsx";
@@ -16,6 +17,22 @@ export default function Settings() {
   const [error, setError] = useState("");
   const [confirm, setConfirm] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [testing, setTesting] = useState(false);
+  const [testResult, setTestResult] = useState(null);
+
+  async function sendTest() {
+    setTesting(true);
+    setTestResult(null);
+    try {
+      const d = await api("/api/auth/me/test-alert", { method: "POST" });
+      setTestResult(d);
+      if (d.delivered === "smtp") toast({ status: "up", title: `Test email sent to ${d.to}` });
+    } catch (err) {
+      toast({ status: "down", title: err.message });
+    } finally {
+      setTesting(false);
+    }
+  }
   const statusUrl = `${window.location.origin}/status/${user.statusSlug}`;
 
   async function save(patch, message = "Saved") {
@@ -94,7 +111,7 @@ export default function Settings() {
               <button type="button" className="btn btn-icon" aria-label="Copy link" onClick={() => navigator.clipboard.writeText(statusUrl).then(() => toast({ status: "up", title: "Link copied" }))}>
                 <CopyIcon />
               </button>
-              <a className="btn btn-icon" href={statusUrl} target="_blank" rel="noreferrer" aria-label="Open status page"><ExternalIcon /></a>
+              <Link className="btn btn-icon" to={`/status/${user.statusSlug}`} aria-label="Open status page"><ExternalIcon /></Link>
             </div>
           </div>
         </div>
@@ -102,14 +119,26 @@ export default function Settings() {
         <div className="settings-row">
           <div>
             <h3>Alerts</h3>
-            <p className="muted">Sent to {user.email} when a monitor goes down and when it recovers.</p>
+            <p className="muted">Always on. Every time a monitor goes down or comes back up, we email your registered address.</p>
           </div>
-          <div style={{ display: "flex", alignItems: "center" }}>
-            <label className="switch">
-              <input type="checkbox" checked={user.alertEmails} onChange={(e) => save({ alertEmails: e.target.checked }, e.target.checked ? "Email alerts on" : "Email alerts off")} />
-              <span className="switch-track" />
-              Email me about downtime
-            </label>
+          <div className="stack" style={{ gap: 14 }}>
+            <div className="signin-methods">
+              <div><span className="dot" data-status="up" /> Alerts go to <strong>{user.email}</strong></div>
+            </div>
+            <div>
+              <button type="button" className="btn" onClick={sendTest} disabled={testing}>
+                {testing && <span className="spinner" />} Send test email
+              </button>
+            </div>
+            {testResult?.delivered === "preview" && (
+              <p className="hint-box">
+                No email server is set up, so this went to a test inbox instead of {testResult.to}.{" "}
+                <a href={testResult.previewUrl} target="_blank" rel="noreferrer">Open the email preview</a>
+              </p>
+            )}
+            {testResult?.delivered === "log" && (
+              <p className="hint-box">No email server is set up. Add your SMTP settings to <code>server/.env</code> to send real emails.</p>
+            )}
           </div>
         </div>
 

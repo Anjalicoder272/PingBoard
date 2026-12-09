@@ -27,6 +27,10 @@ export async function api(path, { method = "GET", body, signal } = {}) {
   }
   if (res.status === 204) return null;
   const data = await res.json().catch(() => null);
-  if (!res.ok) throw new ApiError(res.status, data);
+  if (!res.ok) {
+    // Session expired or the account no longer exists: let the auth layer send the user to log in.
+    if (res.status === 401) window.dispatchEvent(new Event("pb:unauthorized"));
+    throw new ApiError(res.status, data);
+  }
   return data;
 }

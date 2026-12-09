@@ -968,3 +968,9 @@ img, svg { display: block; }
 .divider::before, .divider::after { content: ""; flex: 1; height: 1px; background: var(--line); }
 .signin-methods { display: grid; gap: 10px; font-size: 14px; }
 .signin-methods > div { display: flex; align-items: center; gap: 10px; }
+.hint-box {
+  margin: 0; padding: 10px 12px; font-size: 13px; line-height: 1.5;
+  background: var(--bg-sunken); border: 1px solid var(--line); border-radius: 8px; color: var(--ink-2);
+}
+.hint-box a { color: var(--ink); font-weight: 600; }
+.hint-box code { font-family: var(--font-mono); font-size: 12px; }

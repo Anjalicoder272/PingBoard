@@ -7,6 +7,7 @@ import { Incident } from "../models/Incident.js";
 import { asyncHandler, HttpError } from "../middleware/error.js";
 import { requireAuth, setSessionCookie, clearSessionCookie } from "../middleware/auth.js";
 import { rateLimit } from "../middleware/rateLimit.js";
+import { deliver, renderAlert } from "../services/alerts.js";
 import { loginSchema, profileSchema, signupSchema } from "../utils/schemas.js";
 
 const router = Router();
@@ -76,6 +77,21 @@ router.patch(
     const user = await User.findByIdAndUpdate(req.userId, { $set: data }, { returnDocument: "after" });
     if (!user) throw new HttpError(401, "Please log in to continue.");
     res.json({ user });
+  }),
+);
+
+// Sends a sample "down" alert to the account email, so users can check alerts reach their inbox.
+router.post(
+  "/me/test-alert",
+  requireAuth,
+  rateLimit({ name: "test-alert", limit: 5, windowSec: 3600, by: (req) => req.userId }),
+  asyncHandler(async (req, res) => {
+    const user = await User.findById(req.userId);
+    if (!user) throw new HttpError(401, "Please log in to continue.");
+    const sample = { id: "", name: "Example website", url: "https://example.com/" };
+    const result = await deliver(user.email, renderAlert({ monitor: sample, kind: "down", cause: "Unexpected status 503", test: true }));
+    if (result.delivered === "failed") throw new HttpError(502, `Couldn't send the email: ${result.error}`);
+    res.json({ ...result, to: user.email });
   }),
 );
 

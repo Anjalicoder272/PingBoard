@@ -33,7 +33,8 @@ export const config = {
     port: Number(process.env.SMTP_PORT) || 587,
     user: process.env.SMTP_USER || "",
     pass: process.env.SMTP_PASS || "",
-    from: process.env.ALERT_FROM || "Pingboard <alerts@pingboard.local>",
+    // Gmail and most providers only accept mail "from" the account you log in with.
+    from: process.env.ALERT_FROM || (process.env.SMTP_USER ? `Pingboard <${process.env.SMTP_USER}>` : "Pingboard <alerts@pingboard.local>"),
   },
   // Public origin the browser uses (OAuth redirect URIs are built from it). In development that's the
   // Vite dev server, which proxies /api to Express so the session cookie lands on the right origin.
