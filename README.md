@@ -2,6 +2,13 @@
 
 Uptime monitoring for websites and APIs, built on the MERN stack. Pingboard checks your URLs on a schedule and shows the results on a live dashboard. It emails you when a service goes down and again when it recovers, and gives you a public status page to share.
 
+## 🔗 Live demo
+
+- **Vercel:** https://pingboard-black.vercel.app
+- **Render:** https://pingboard-4hv8.onrender.com
+
+> Hosted on Render's free plan, so the first request after a quiet spell can take up to a minute while the server wakes up.
+
 **Stack:** MongoDB (Mongoose) · Express · React 19 (Vite) · Node.js · Socket.io · Redis (optional)
 
 ## Features
@@ -47,62 +54,3 @@ npm run dev:client                     # app on http://localhost:5173 (proxies /
 
 Run the tests with `npm test`.
 
-## Deploy (free tier)
-
-1. **MongoDB Atlas:** create a free M0 cluster. Add a database user, allow access from `0.0.0.0/0`, and copy the connection string.
-2. **Upstash Redis (optional):** create a database and copy its `rediss://` URL.
-3. **Render:** choose New, then Blueprint, and pick this repository. `render.yaml` creates one web service. Express serves the built React app on the same origin, so there are no CORS or cookie issues.
-   - Set `MONGODB_URI` and, optionally, `REDIS_URL`.
-   - Set `KEEPALIVE_URL` to `https://<your-service>.onrender.com/api/health`, so the free instance stays awake and keeps checking.
-   - Optionally set the SMTP variables for email alerts.
-
-## Email alerts with Gmail
-
-1. Turn on 2-Step Verification for your Google account.
-2. Create an **App Password** at https://myaccount.google.com/apppasswords.
-3. Add these to `server/.env`, or to Render:
-   ```
-   SMTP_HOST=smtp.gmail.com
-   SMTP_PORT=465
-   SMTP_USER=you@gmail.com
-   SMTP_PASS=<the 16-character app password>
-   ```
-4. Restart the server, then click **Send test email** in Settings.
-
-## Google and GitHub sign-in (optional)
-
-The buttons work once the provider's keys are set in `server/.env` (locally) or on Render. In development, buttons without keys still show and explain what's missing.
-
-**Google:**
-
-1. In [Google Cloud Console](https://console.cloud.google.com/apis/credentials), go to Credentials and create an **OAuth client ID** of type **Web application**.
-2. Add these authorized redirect URIs:
-   - `http://localhost:5173/api/auth/oauth/google/callback`
-   - `https://<your-service>.onrender.com/api/auth/oauth/google/callback`
-3. Put the ID and secret in `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`.
-
-**GitHub:**
-
-1. In [GitHub Developer settings](https://github.com/settings/developers), create a **New OAuth App**.
-2. Use these values:
-   - Homepage URL: `http://localhost:5173`
-   - Callback URL: `http://localhost:5173/api/auth/oauth/github/callback`
-3. Put the ID and secret in `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET`.
-
-A GitHub OAuth app allows one callback URL, so create a second app for production.
-
-In production, also set `PUBLIC_URL` to `https://<your-service>.onrender.com`.
-
-## API overview
-
-| Method | Path | |
-| --- | --- | --- |
-| POST | `/api/auth/signup`, `/api/auth/login`, `/api/auth/logout` | session cookie |
-| GET | `/api/auth/providers`, `/api/auth/oauth/:provider` | Google / GitHub sign-in (redirect flow) |
-| GET / PATCH / DELETE | `/api/auth/me` | profile, alert settings, delete account |
-| GET / POST | `/api/monitors` | list (with 24h stats and sparkline), create |
-| GET / PATCH / DELETE | `/api/monitors/:id` | detail with uptime stats and daily bars |
-| GET | `/api/monitors/:id/series?range=24h\|7d\|30d` | response-time series |
-| GET | `/api/monitors/:id/checks`, `/api/monitors/:id/incidents` | history |
-| POST | `/api/monitors/:id/pause`, `/resume`, `/check` | actions |
-| GET | `/api/status/:slug` | public status page data |
